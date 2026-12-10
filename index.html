@@ -295,7 +295,7 @@
   <footer class="site-footer">Designed by Somaia Ahmed</footer>
 
   <script>
-    var DESIGNS = [
+    const DESIGNS = [
       {
         k: "d",
         slug: "moonlight",
@@ -323,4 +323,278 @@
         b: "Forest green and sand beads with a gold double-star compass charm.",
         n2: "Light gold chain with the double-star pendant."
       },
-      
+      {
+        k: "c",
+        slug: "mosaic",
+        n: "Mosaic",
+        a: "The Creator",
+        l: "For people who turn feelings into something new.",
+        b: "Bright multicolor beads in an uneven pattern with a faceted broken-glass gem charm, because a mind is not a straight line.",
+        n2: "Thin chain with the gem pendant and bright beads on each side."
+      },
+      {
+        k: "s",
+        slug: "tide",
+        n: "Tide",
+        a: "The Calm Soul",
+        l: "For people who stay calm and let things flow.",
+        b: "Sea-blue and glass beads with a floating sea-spirit (jellyfish) charm.",
+        n2: "Soft silver chain with the sea spirit at the center."
+      },
+      {
+        k: "r",
+        slug: "feather",
+        n: "Feather",
+        a: "The Free Spirit",
+        l: "For people who need space to be free.",
+        b: "Rose gold and blush pearl beads with a fan of five feathers, like a wing about to open.",
+        n2: "Long delicate chain with the feather fan at the center."
+      },
+      {
+        k: "l",
+        slug: "keepsake",
+        n: "Keepsake",
+        a: "The Loyal Heart",
+        l: "For people who hold their loved ones close.",
+        b: "Gold and deep red garnet beads with a heart charm that has a tiny keyhole, a place to keep what matters.",
+        n2: "Short gold chain with the keyhole heart."
+      }
+    ];
+
+    const QUESTIONS = [
+      {
+        t: "It is a free evening. What do you want to do?",
+        o: [
+          ["Stay home with a show or a book", "ds"],
+          ["Go outside and find something new", "er"],
+          ["Make or draw something", "c"],
+          ["Spend time with my close people", "l"]
+        ]
+      },
+      {
+        t: "Pick the word that fits you best.",
+        o: [
+          ["Brave", "f"],
+          ["Curious", "e"],
+          ["Gentle", "s"],
+          ["Loyal", "l"],
+          ["Creative", "c"],
+          ["Free", "r"],
+          ["Dreamy", "d"]
+        ]
+      },
+      {
+        t: "Which color do you like most?",
+        o: [
+          ["Black and silver", "f"],
+          ["Soft purple", "d"],
+          ["Ocean blue", "s"],
+          ["Forest green", "er"],
+          ["Many colors together", "c"],
+          ["Warm gold or red", "l"]
+        ]
+      },
+      {
+        t: "Someone upsets you. What do you do first?",
+        o: [
+          ["Stay calm and think", "s"],
+          ["Get stronger and move on", "f"],
+          ["Write, draw or listen to music", "cd"],
+          ["Talk to someone I trust", "l"]
+        ]
+      },
+      {
+        t: "What do you want most in life?",
+        o: [
+          ["A peaceful life", "sd"],
+          ["To see the whole world", "er"],
+          ["To build something of my own", "cf"],
+          ["To be close to the people I love", "l"]
+        ]
+      },
+      {
+        t: "When you feel low, what helps you most?",
+        o: [
+          ["Quiet time alone", "sd"],
+          ["A reminder that I am strong", "f"],
+          ["Fresh air and freedom", "re"],
+          ["Someone who listens", "l"]
+        ]
+      },
+      {
+        t: "What do you love doing?",
+        o: [
+          ["Music, movies or books", "d"],
+          ["Sports or the outdoors", "ef"],
+          ["Art, design or writing", "c"],
+          ["Games or meeting friends", "lr"]
+        ]
+      },
+      {
+        t: "Which piece do you want?",
+        o: [
+          ["A bracelet", "bracelet"],
+          ["A necklace", "necklace"]
+        ]
+      }
+    ];
+
+    const state = {
+      view: "intro",
+      qi: 0,
+      ans: [],
+      name: "",
+      piece: "bracelet",
+      res: null
+    };
+
+    const app = document.getElementById("app");
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, function(c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+      });
+    }
+
+    function photoHTML(design, piece, extraClass) {
+      const file = design.slug + "-" + piece + ".jpg";
+      const label = design.n + " " + piece;
+      return (
+        '<div class="photo-frame ' + (extraClass || "") + '">' +
+          '<img src="' + file + '" alt="' + esc(label) + '" onerror="this.parentElement.classList.add(\'is-missing\')">' +
+          '<div class="photo-placeholder">' + esc(label) + '</div>' +
+        '</div>'
+      );
+    }
+
+    function scoreQuiz() {
+      const totals = {};
+      DESIGNS.forEach(function(d) { totals[d.k] = 0; });
+
+      for (let i = 0; i < 7; i++) {
+        const ansIdx = state.ans[i];
+        if (ansIdx == null) continue;
+        const letters = QUESTIONS[i].o[ansIdx][1];
+        const pts = 1 / letters.length;
+        for (let j = 0; j < letters.length; j++) {
+          totals[letters[j]] += pts;
+        }
+      }
+
+      let best = DESIGNS[0];
+      for (let k = 1; k < DESIGNS.length; k++) {
+        if (totals[DESIGNS[k].k] > totals[best.k]) {
+          best = DESIGNS[k];
+        }
+      }
+      return best;
+    }
+
+    function render() {
+      let h = '<p class="brand">Mirrorly</p>';
+
+      if (state.view === "intro") {
+        h +=
+          '<h1>A piece made only for you.</h1>' +
+          '<p class="muted">Answer 8 quick questions about who you are. We design one bracelet or necklace around your answers, and it is yours alone.</p>' +
+          '<label for="nm">Your first name (optional)</label>' +
+          '<input id="nm" type="text" autocomplete="given-name" maxlength="30" placeholder="Enter your name" value="' + esc(state.name) + '">' +
+          '<div class="actions">' +
+            '<button class="btn" data-a="start">Start</button>' +
+            '<button class="ghost" data-a="gal">See all 7 designs</button>' +
+          '</div>';
+      } else if (state.view === "quiz") {
+        const q = QUESTIONS[state.qi];
+        const pct = ((state.qi + 1) / QUESTIONS.length) * 100;
+        h +=
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<p class="muted">Question ' + (state.qi + 1) + ' of ' + QUESTIONS.length + '</p>' +
+          '<h2>' + esc(q.t) + '</h2>' +
+          q.o.map(function(opt, idx) {
+            return '<button class="opt" data-a="pick" data-i="' + idx + '">' + esc(opt[0]) + '</button>';
+          }).join("") +
+          (state.qi > 0 ? '<button class="ghost" data-a="back">Back</button>' : '');
+      } else if (state.view === "result") {
+        const d = state.res;
+        const who = state.name ? esc(state.name) : "you";
+        const otherPiece = state.piece === "bracelet" ? "necklace" : "bracelet";
+        const desc = state.piece === "necklace" ? d.n2 : d.b;
+
+        h +=
+          '<p class="muted center">Made only for ' + who + '</p>' +
+          photoHTML(d, state.piece, "result-photo") +
+          '<h1 class="center">' + esc(d.n) + '</h1>' +
+          '<p class="center muted">' + esc(d.a) + '</p>' +
+          '<p class="center">' + esc(d.l) + '</p>' +
+          '<div class="card"><b>Your ' + state.piece + '</b>' + esc(desc) + '</div>' +
+          '<div class="actions">' +
+            '<button class="btn" data-a="restart">Start again</button>' +
+            '<button class="ghost" data-a="toggle">See it as a ' + otherPiece + '</button>' +
+            '<button class="ghost" data-a="gal">See all 7 designs</button>' +
+          '</div>';
+      } else if (state.view === "gallery") {
+        h +=
+          '<h2>The 7 designs</h2>' +
+          '<p class="muted">Every answer leads to one of these. Each piece is made once, for one person.</p>' +
+          '<div class="gal-list">' +
+            DESIGNS.map(function(d) {
+              return (
+                '<article class="gal-card">' +
+                  '<div class="gal-photos">' +
+                    photoHTML(d, "bracelet") +
+                    photoHTML(d, "necklace") +
+                  '</div>' +
+                  '<h3>' + esc(d.n) + '</h3>' +
+                  '<div class="gal-arch">' + esc(d.a) + '</div>' +
+                  '<p>' + esc(d.l) + '</p>' +
+                '</article>'
+              );
+            }).join("") +
+          '</div>' +
+          '<button class="btn" data-a="restart">Take the quiz</button>';
+      }
+
+      app.innerHTML = h;
+      window.scrollTo(0, 0);
+    }
+
+    app.addEventListener("click", function(e) {
+      const btn = e.target.closest("[data-a]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-a");
+
+      if (action === "start") {
+        const nm = document.getElementById("nm");
+        state.name = nm ? nm.value.trim() : "";
+        state.view = "quiz";
+        state.qi = 0;
+        state.ans = [];
+      } else if (action === "pick") {
+        const idx = parseInt(btn.getAttribute("data-i"), 10);
+        state.ans[state.qi] = idx;
+        if (state.qi === QUESTIONS.length - 1) {
+          state.piece = QUESTIONS[state.qi].o[idx][1];
+          state.res = scoreQuiz();
+          state.view = "result";
+        } else {
+          state.qi++;
+        }
+      } else if (action === "back") {
+        if (state.qi > 0) state.qi--;
+      } else if (action === "toggle") {
+        state.piece = state.piece === "bracelet" ? "necklace" : "bracelet";
+      } else if (action === "gal") {
+        const nm2 = document.getElementById("nm");
+        if (nm2) state.name = nm2.value.trim();
+        state.view = "gallery";
+      } else if (action === "restart") {
+        state.view = "intro";
+      }
+
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
